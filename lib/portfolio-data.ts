@@ -56,7 +56,7 @@ export const projects: Project[] = [
     },
   },
   {
-    name: 'Stream-AI',
+    name: 'LearnAI',
     tagline: 'AI learning platform',
     summary:
       'Turns any article, video or PDF into review cards, and gives course creators AI tools for scripts and outlines.',
@@ -66,13 +66,13 @@ export const projects: Project[] = [
       'Locks an account after 5 failed sign-ins and rate-limits every API endpoint.',
     ],
     stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'OpenAI'],
-    live: 'https://stream-ai-three.vercel.app/',
+    live: 'https://learn-ai-nine-gilt.vercel.app/',
     code: 'https://github.com/Hemang0710/Learn-ai',
     image: {
       src: '/projects/learnai.png',
       width: 1897,
       height: 917,
-      alt: 'Stream-AI learner dashboard',
+      alt: 'LearnAI learner dashboard',
     },
   },
 ]
