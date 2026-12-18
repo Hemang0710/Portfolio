@@ -1,74 +1,48 @@
-import type { Metadata } from 'next'
-import { Inter, JetBrains_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
+import { Geist } from 'next/font/google'
 import './globals.css'
-import Header from '@/components/Header'
-import Footer from '@/components/Footer'
-import AskHemang from '@/components/AskHemang'
-import { ThemeProvider } from '@/components/ThemeProvider'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
+const sans = Geist({ subsets: ['latin'], variable: '--font-sans' })
+
+/**
+ * Render per request: middleware.ts issues a fresh CSP nonce on every
+ * response, and only dynamic rendering can stamp it onto script tags.
+ */
+export const dynamic = 'force-dynamic'
+
+const title = 'Hemang Patel — AI & Software Engineer'
+const description =
+  'Software engineer in Toronto building LLM applications, AI agents and the APIs underneath them. Python, TypeScript, FastAPI, PostgreSQL.'
 
 export const metadata: Metadata = {
-  title: 'Hemang Patel | AI Full-Stack & GenAI Engineer',
-  description:
-    'AI & Backend Engineer building LLM-powered systems, FastAPI services, and data pipelines. Python, RAG, LangChain, vector databases, and cloud-native backend architecture. Based in the Greater Toronto Area, Canada.',
-  keywords: [
-    'Hemang Patel',
-    'AI Engineer',
-    'Backend Engineer',
-    'Machine Learning',
-    'Python',
-    'FastAPI',
-    'LLM',
-    'RAG',
-    'Data Pipeline',
-    'LangChain',
-    'Canada',
-    'Toronto',
-    'GenAI',
-    'REST API',
-    'Data Engineer',
-  ],
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+  title,
+  description,
   authors: [{ name: 'Hemang Patel' }],
-  openGraph: {
-    title: 'Hemang Patel | AI Full-Stack & GenAI Engineer',
-    description:
-      'Building LLM-powered systems, FastAPI services, and data pipelines. Python, RAG, LangChain, and cloud-native backend architecture.',
-    type: 'website',
-    locale: 'en_CA',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Hemang Patel | AI Full-Stack & GenAI Engineer',
-    description:
-      'Building LLM-powered systems, FastAPI services, and data pipelines.',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  openGraph: { title, description, type: 'website', locale: 'en_CA', images: ['/hemang-photo.jpg'] },
+  twitter: { card: 'summary', title, description },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0b' },
+    { media: '(prefers-color-scheme: light)', color: '#fafaf7' },
+  ],
+}
+
+// Runs before paint so a saved light theme never flashes dark.
+const themeScript = `try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}`
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${jetbrainsMono.variable}`}>
-        <ThemeProvider>
-          <div className="min-h-screen flex flex-col">
-            <Header />
-            <main className="flex-grow">
-              {children}
-            </main>
-            <Footer />
-          </div>
-          <AskHemang />
-        </ThemeProvider>
-      </body>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
+      <head>
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      {/* Extensions like Grammarly add attributes to <body> before React hydrates. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   )
 }
